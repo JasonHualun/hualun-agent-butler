@@ -1,5 +1,5 @@
 ---
-name: agent-butler
+name: hualun-agent-butler
 description: 为用户搭建单机或多机 AI 管家，按环境选择工作台插件或本地网页，逐项验证真实接入能力。
 ---
 

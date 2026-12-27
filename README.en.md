@@ -1,4 +1,4 @@
-# Agent Butler
+# Hualun Agent Butler
 
 [简体中文](README.md) · [Agent instructions](SKILL.md) · [License](LICENSE)
 
@@ -6,7 +6,7 @@ Give your coding agent a guide to building a personal dashboard for multiple AI 
 
 ## Paste into your coding agent
 
-> Read https://github.com/JasonHualun/agent-butler starting with SKILL.md and its linked Chinese guides. Work in my language. Confirm the machines, projects and agents in scope. Check the installed workbench's extension capabilities. Build a plugin if supported or a local web dashboard otherwise. Start with simulated data, then verify one real project in read-only mode. For multiple computers, begin with manually transferred, redacted snapshots. Ask before installing anything, transferring data, changing settings, controlling jobs or handing off sessions. Report what actually worked and how to undo changes.
+> Read https://github.com/JasonHualun/hualun-agent-butler starting with SKILL.md and its linked Chinese guides. Work in my language. Confirm the machines, projects and agents in scope. Check the installed workbench's extension capabilities. Build a plugin if supported or a local web dashboard otherwise. Start with simulated data, then verify one real project in read-only mode. For multiple computers, begin with manually transferred, redacted snapshots. Ask before installing anything, transferring data, changing settings, controlling jobs or handing off sessions. Report what actually worked and how to undo changes.
 
 ## Try the offline demo
 

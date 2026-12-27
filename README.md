@@ -1,4 +1,4 @@
-# Agent Butler · AI 管家
+# Hualun Agent Butler · 花伦 AI 管家
 
 [English](README.en.md) · [给 Agent 的搭建说明](SKILL.md) · [八项功能](docs/modules.md) · [多机设计](docs/machines.md)
 
@@ -10,7 +10,7 @@
 
 ## 复制这段给你的 Agent
 
-> 请读 https://github.com/JasonHualun/agent-butler 的 SKILL.md 和它引用的文档，帮我搭建 AI 管家。先问我想管哪些电脑、项目和 Agent，检查已有工具和权限。能嵌入工作台就做插件，否则做本地网页。先用虚构数据演示，再接入一个我指定的真实项目，只读验收。多台电脑先用脱敏快照汇总。安装、联网传输本机数据、修改配置、启停任务和接班前分别征得我同意。做完逐项展示证据和不支持的能力。
+> 请读 https://github.com/JasonHualun/hualun-agent-butler 的 SKILL.md 和它引用的文档，帮我搭建 AI 管家。先问我想管哪些电脑、项目和 Agent，检查已有工具和权限。能嵌入工作台就做插件，否则做本地网页。先用虚构数据演示，再接入一个我指定的真实项目，只读验收。多台电脑先用脱敏快照汇总。安装、联网传输本机数据、修改配置、启停任务和接班前分别征得我同意。做完逐项展示证据和不支持的能力。
 
 如果 Agent 不能访问 GitHub，下载本仓库的 ZIP，解压后让它从本地读取 SKILL.md。
 
