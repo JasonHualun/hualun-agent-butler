@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Agent Butler · 多机演示</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5ef;color:#152d26;font:16px/1.6 system-ui,sans-serif}
+main{width:min(960px,92%);margin:6vh auto}
+header,nav,section,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #cad4cc;padding-bottom:20px}
+b{letter-spacing:.04em}
+small,p{color:#566960}
+h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.04em;margin:32px 0 16px}
+nav{justify-content:flex-start;margin-bottom:24px}
+button{font:inherit;font-size:14px;background:white;border:1px solid #cbd5cd;border-radius:9px;padding:9px 15px;color:inherit;cursor:pointer}
+button:hover:enabled{border-color:#007b57}
+button[aria-pressed=true],button.primary{background:#16483c;color:white}
+button:disabled{opacity:.45;cursor:not-allowed}
+#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px}
+article{background:#fff;border:1px solid #dce2da;border-radius:18px;padding:24px}
+h2{font-size:22px;margin:0}
+em{font-size:13px;font-style:normal;background:#d7f8df;color:#116444;padding:4px 10px;border-radius:20px}
+.off{background:#f9ebd0;color:#814413}
+section{padding:18px 0;border-bottom:1px solid #edf0ea}
+footer{margin-top:22px}
+#log{border-left:3px solid #20a574;padding-left:14px;margin:30px 0}
+</style>
+<main>
+<header><b>◈　Agent Butler</b><small>离线演示 · 虚构数据 · 刷新重置</small></header>
+<h1>项目总览</h1>
+<nav aria-label="筛选设备" id="filters"></nav>
+<div id="grid"></div>
+<p id="log" role="status">两台电脑各有一个「演示站」项目，任务独立运行。</p>
+</main>
+<script>
+const devices = ['A','B'].map(id=>({id,online:true,paused:false,next:'Alpha',owner:'Alpha',jobs:0}))
+let filter='全部设备'
+function act(id,action){
+  const d=devices.find(item=>item.id===id)
+  if(!d || (!d.online && action!=='link')) return
+  let message
+  switch(action){
+    case 'link':
+      d.online=!d.online
+      message=d.online?'已重新连接，已核对模拟状态':'离线，仅显示上次状态'
+      break
+    case 'pause':
+      d.paused=!d.paused
+      message='生成索引已'+(d.paused?'暂停':'恢复')
+      break
+    case 'switch':
+      d.next=d.next==='Alpha'?'Beta':'Alpha'
+      message='下一项交给 '+d.next+'，生成索引仍归 '+d.owner
+      break
+    case 'new':
+      d.jobs++
+      message='测试任务 #'+d.jobs+' 已分给 '+d.next
+      break
+    default:return
+  }
+  document.getElementById('log').textContent='设备 '+id+' · '+message
+  render()
+}
+function render(){
+  document.getElementById('filters').innerHTML=['全部设备','A','B'].map(id=>
+    `<button aria-pressed="${filter===id}" onclick="filter='${id}';render()">${id.length===1?'设备 '+id:id}</button>`).join('')
+  document.getElementById('grid').innerHTML=devices.filter(d=>filter==='全部设备'||filter===d.id).map(d=>{
+    const button=(a,t,cls='')=>`<button class="${cls}" onclick="act('${d.id}','${a}')" ${!d.online&&a!=='link'?'disabled':''}>${t}</button>`
+    return `<article><header><h2>设备 ${d.id}</h2><em class="${d.online?'':'off'}">${d.online?'● 在线':'离线 · 上次状态'}</em></header>
+    <section><div><small>演示站 / ${d.owner}</small><br><b>生成索引</b> · ${d.paused?'已暂停':'运行中'}</div>${button('pause',d.paused?'恢复任务':'暂停任务')}</section>
+    <section><div><small>下一项工作</small><br><b>${d.next}</b></div>${button('switch','切换 Agent')}</section>
+    <footer>${button('link',d.online?'模拟离线':'重新连接')}${button('new','分派测试任务','primary')}</footer></article>`
+  }).join('')
+}
+render()
+</script>
+</html>
