@@ -1,0 +1,6 @@
+{
+  "schema": 1, "deviceId": "demo-a", "revision": 1, "observedAt": "2026-01-01T08:00:00Z",
+  "projects": [{"id":"p1","alias":"示例项目"}],
+  "agents": [{"id":"a1","state":"idle"},{"id":"a2","state":"running"}],
+  "tasks": [{"id":"t1","projectId":"p1","agentId":"a2","state":"running"}]
+}

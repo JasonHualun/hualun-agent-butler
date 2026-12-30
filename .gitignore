@@ -1,0 +1,9 @@
+# Keep generated reports, local state and credentials outside the checkout.
+report.html
+*.db
+*.db-*
+*.sqlite*
+.env*
+*.local.json
+private/
+.DS_Store

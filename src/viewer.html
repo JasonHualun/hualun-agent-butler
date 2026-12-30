@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Hualun Agent Butler</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f4f6f1;color:#142f2b;max-width:1120px;padding:5vw;font:16px/1.6 system-ui}
+header,section{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{border-bottom:1px solid #cad7ce;padding-bottom:18px;color:#136650}h1{font-size:36px;margin:30px 0 0}h2{font-size:20px}small,time,output{color:#49645e;font-size:14px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px;margin:22px 0 32px}
+article{background:white;border:1px solid #dae2d9;padding:22px;border-radius:16px;overflow-wrap:anywhere}article:first-child{background:#10473f;color:white}article:first-child small{color:#bbded6}
+strong{display:block;margin:10px 0;font-size:20px}p{margin:8px 0}label{background:#145c4b;color:white;padding:9px 16px;border-radius:10px;cursor:pointer}label:focus-within{outline:3px solid orange}input{position:absolute;width:1px;opacity:0}details{border-top:1px solid #cad7ce;padding:14px 0;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:bold}
+</style>
+<header><b>◈　Hualun Agent Butler</b><small>本机只读 · 离线报告</small></header>
+<h1>项目概览</h1><time></time>
+<main></main>
+<section><h2>设备快照</h2><label>导入 JSON<input type="file" accept=".json"></label></section>
+<output>请核对来源后选择文件。快照不代表设备在线，刷新清空导入记录。</output>
+<div id="devices"></div>
+<script>
+/*INSERT*/
+const $=s=>document.querySelector(s)
+const add=(parent,tag,value)=>{
+  const el=document.createElement(tag)
+  el.textContent=value
+  parent.append(el)
+  return el
+}
+$('time').textContent='采集于 '+local.time
+for(const [title,rows] of [
+  ['Git 工作区 · 不含子模块',[local.git]],
+  ['Agent · PATH',local.agents.length?local.agents.map(a=>a.join('　')):['未指定']],
+  ['项目根目录 · 规则文件',local.rules.length?local.rules:['未发现常见文件']]
+]){
+  const card=add($('main'),'article','')
+  add(card,'small',title)
+  rows.forEach((s,i)=>add(card,i?'p':'strong',s))
+}
+const store=new Map()
+function show(){
+  $('#devices').replaceChildren()
+  for(const d of store.values()){
+    const block=add($('#devices'),'details','')
+    block.open=true
+    add(block,'summary',d.deviceId+' · 快照 #'+d.revision+' · '+d.observedAt)
+    for(const a of d.agents)add(block,'p',a.id+' · '+a.state)
+    for(const p of d.projects){
+      add(block,'strong',p.alias+' / '+p.id)
+      for(const t of d.tasks.filter(t=>t.projectId===p.id))add(block,'p',t.id+' → '+t.agentId+' · '+t.state)
+    }
+  }
+}
+$('input').onchange=async e=>{
+  const file=e.target.files[0]
+  if(!file)return
+  e.target.value=''
+  try{
+    if(file.size>1048576)throw Error()
+    const data=JSON.parse(await file.text())
+    if(!store.has(data.deviceId)&&store.size>=16)throw Error()
+    $('output').textContent=merge(store,data)
+    show()
+  }catch{$('output').textContent='未导入，请检查格式、版本冲突或容量（每份 1 MiB，最多 16 台）。'}
+}
+</script></html>

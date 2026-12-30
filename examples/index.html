@@ -2,78 +2,318 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
-<title>Hualun Agent Butler · 多机演示</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Hualun Agent Butler · 演示</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f4f5ef;color:#152d26;font:16px/1.6 system-ui,sans-serif}
-main{width:min(960px,92%);margin:6vh auto}
-header,nav,section,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header{border-bottom:1px solid #cad4cc;padding-bottom:20px}
-b{letter-spacing:.04em}
-small,p{color:#566960}
-h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.04em;margin:32px 0 16px}
-nav{justify-content:flex-start;margin-bottom:24px}
-button{font:inherit;font-size:14px;background:white;border:1px solid #cbd5cd;border-radius:9px;padding:9px 15px;color:inherit;cursor:pointer}
+body{margin:0;background:#f4f5ef;color:#152d26;font:15px/1.6 system-ui,sans-serif}
+.app{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:100vh}
+aside{background:#10372f;color:#fff;padding:26px 14px}
+aside b{display:block;padding:0 12px 22px;letter-spacing:.02em}
+#nav{display:grid;gap:4px}
+#nav button{background:none;border:0;color:#c5d9d1;text-align:left;padding:10px 12px}
+#nav button:hover{color:#fff}
+#nav button[aria-current=page]{background:#23594b;color:#fff;font-weight:600}
+main{padding:26px clamp(16px,3vw,40px) 90px;max-width:1180px;width:100%}
+.bar,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tag{font-size:13px;color:#566960}
+h1{font-size:28px;letter-spacing:-.02em;margin:28px 0 16px}
+h2{font-size:18px;margin:0}
+h3{font-size:14px;margin:18px 0 4px;color:#566960}
+p{margin:4px 0}
+small{color:#566960;font-size:13px}
+button{font:inherit;font-size:14px;background:#fff;border:1px solid #cbd5cd;border-radius:9px;padding:7px 14px;color:inherit;cursor:pointer}
 button:hover:enabled{border-color:#007b57}
-button[aria-pressed=true],button.primary{background:#16483c;color:white}
+button:focus-visible{outline:3px solid #f0a33a;outline-offset:2px}
 button:disabled{opacity:.45;cursor:not-allowed}
-#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px}
-article{background:#fff;border:1px solid #dce2da;border-radius:18px;padding:24px}
-h2{font-size:22px;margin:0}
-em{font-size:13px;font-style:normal;background:#d7f8df;color:#116444;padding:4px 10px;border-radius:20px}
-.off{background:#f9ebd0;color:#814413}
-section{padding:18px 0;border-bottom:1px solid #edf0ea}
-footer{margin-top:22px}
-#log{border-left:3px solid #20a574;padding-left:14px;margin:30px 0}
+button.primary{background:#16483c;border-color:#16483c;color:#fff}
+#devices{display:flex;gap:10px;flex-wrap:wrap}
+.device{display:flex;border:1px solid #cbd5cd;border-radius:10px;background:#fff;overflow:hidden}
+.device button{border:0;border-radius:0}
+.device button[aria-pressed=true]{background:#dff0e4;font-weight:600}
+.device button+button{border-left:1px solid #dce2da;color:#566960}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+.card,.list{background:#fff;border:1px solid #dce2da;border-radius:16px}
+.card{padding:20px}
+.card.wide{grid-column:1/-1}
+.list>.row{padding:14px 20px;border-bottom:1px solid #edf0ea}
+.list>.row:last-child{border:0}
+.row>div:first-child{flex:1 1 220px;min-width:0}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:14px 0}
+.facts span{color:#566960}
+em{font-style:normal;font-size:13px;padding:2px 10px;border-radius:20px;background:#e9ece7;color:#4c5b54;white-space:nowrap}
+em.good{background:#d7f8df;color:#116444}
+em.warn{background:#f9ebd0;color:#814413}
+em.bad{background:#fbdcd6;color:#97291a}
+.meter{height:8px;border-radius:8px;background:#e6ebe5;overflow:hidden;margin:10px 0 6px}
+.meter i{display:block;height:100%;background:#20a574}
+.meter i.low{background:#d9822b}
+.switches{display:flex;gap:8px;flex-wrap:wrap}
+.switches button[aria-pressed=true]{background:#dff0e4;border-color:#8cc7a4}
+#log{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#152d26;color:#fff;border-radius:12px;padding:10px 20px;margin:0;max-width:90vw}
+#log:empty{display:none}
+dialog{border:0;border-radius:18px;padding:26px;width:min(520px,92vw);color:inherit;box-shadow:0 20px 60px #0004}
+dialog::backdrop{background:#10372f88}
+dialog table{width:100%;border-collapse:collapse;margin:16px 0}
+dialog td{padding:9px 6px;border-top:1px solid #edf0ea;vertical-align:top}
+dialog td:last-child{text-align:right}
+dialog .bar{justify-content:flex-end;margin-top:18px}
+@media(max-width:760px){
+  .app{display:block}
+  aside{padding:14px 12px 8px}
+  aside b{padding-bottom:10px}
+  #nav{display:flex;overflow-x:auto}
+  #nav button{white-space:nowrap}
+}
 </style>
+<div class="app">
+<aside><b>◈　Agent Butler</b><nav id="nav" aria-label="功能"></nav></aside>
 <main>
-<header><b>◈　Hualun Agent Butler</b><small>离线演示 · 虚构数据 · 刷新重置</small></header>
-<h1>项目总览</h1>
-<nav aria-label="筛选设备" id="filters"></nav>
-<div id="grid"></div>
-<p id="log" role="status">两台电脑各有一个「演示站」项目，任务独立运行。</p>
+<div class="bar"><div id="devices" role="group" aria-label="设备"></div><span class="tag">虚构数据 · 刷新重置</span></div>
+<div id="page"></div>
 </main>
+</div>
+<p id="log" role="status"></p>
+<dialog id="dialog" aria-labelledby="ask"></dialog>
 <script>
-const devices = ['A','B'].map(id=>({id,online:true,paused:false,next:'Alpha',owner:'Alpha',jobs:0}))
-let filter='全部设备'
-function act(id,action){
-  const d=devices.find(item=>item.id===id)
-  if(!d || (!d.online && action!=='link')) return
-  let message
-  switch(action){
-    case 'link':
-      d.online=!d.online
-      message=d.online?'已重新连接，已核对模拟状态':'离线，仅显示上次状态'
-      break
-    case 'pause':
-      d.paused=!d.paused
-      message='生成索引已'+(d.paused?'暂停':'恢复')
-      break
-    case 'switch':
-      d.next=d.next==='Alpha'?'Beta':'Alpha'
-      message='下一项交给 '+d.next+'，生成索引仍归 '+d.owner
-      break
-    case 'new':
-      d.jobs++
-      message='测试任务 #'+d.jobs+' 已分给 '+d.next
-      break
-    default:return
+// 全部是虚构数据。接真实来源时替换这一段，查不到的值保持「未知」。
+const pages={projects:'项目',agents:'Agent',jobs:'后台',quota:'额度',sessions:'上下文',tools:'技能与工具',memory:'记忆',recycle:'回收'}
+const devices={A:{online:true,rev:1},B:{online:true,rev:1}}
+const projects=[
+  {d:'A',id:'p1',name:'演示站',primary:'Alpha',backup:'Beta',git:'有改动',seen:'10:21'},
+  {d:'A',id:'p2',name:'周报整理',primary:'Beta',backup:'Alpha',git:'无改动',seen:'09:40'},
+  {d:'B',id:'p1',name:'演示站',primary:'Alpha',backup:'Beta',git:'无改动',seen:'10:18'},
+  {d:'B',id:'p3',name:'图片归档',primary:'Gamma',backup:null,git:'未知',seen:'昨天 18:02'}
+]
+const agents=['A','B'].flatMap(d=>['Alpha','Beta','Gamma'].map(id=>({d,id,paused:false,known:d+id!=='AGamma'})))
+const tasks=[
+  {d:'A',project:'p1',name:'改首页',owner:'Alpha'},
+  {d:'B',project:'p1',name:'查错别字',owner:'Alpha'},
+  {d:'B',project:'p3',name:'给照片分类',owner:'Gamma'}
+]
+const jobs=[
+  {d:'A',id:'j1',name:'生成索引',project:'p1',next:'11:00',last:'成功',on:true,v:1},
+  {d:'A',id:'j2',name:'每日汇总',project:'p2',next:'18:00',last:'成功',on:false,v:1},
+  {d:'A',id:'j3',name:'素材同步',project:'p1',next:'10:30',last:'成功',on:true,running:true,v:1},
+  {d:'B',id:'j1',name:'生成索引',project:'p1',next:'11:00',last:'成功',on:true,v:1},
+  {d:'B',id:'j2',name:'备份检查',project:'p3',next:'12:00',last:'失败',on:true,v:1},
+  {d:'B',id:'j4',name:'来历不明的任务',project:null,next:'未知',last:'未知',on:true,v:1}
+]
+const quota=[
+  {agent:'Alpha',window:'5 小时',left:62,reset:'14:00 重置',source:'官方接口'},
+  {agent:'Alpha',window:'本周',left:18,reset:'周一 08:00 重置',source:'官方接口'},
+  {agent:'Beta',window:'本月',left:74,reset:'1 日重置',source:'本地统计 · 估算'},
+  {agent:'Gamma',window:'本周',left:null,reset:'重置时间未知',source:'没有可读来源'}
+]
+const sessions=[
+  {d:'A',project:'p1',agent:'Alpha',name:'首页改版讨论',seen:'10:21',state:'使用中'},
+  {d:'A',project:'p2',agent:'Beta',name:'周报格式',seen:'09:40',state:'空闲'},
+  {d:'B',project:'p1',agent:'Alpha',name:'文案校对',seen:'10:18',state:'使用中'},
+  {d:'B',project:null,agent:'Beta',name:'旧项目笔记',seen:'12 月 3 日',state:'目录缺失'}
+]
+const tools=[
+  {d:'A',id:'t1',name:'网页截图',kind:'Skill',state:'已配置',on:{Alpha:true,Beta:true,Gamma:false}},
+  {d:'A',id:'t2',name:'日历',kind:'MCP',state:'连接未知',on:{Alpha:true,Beta:false,Gamma:false}},
+  {d:'B',id:'t1',name:'网页截图',kind:'Skill',state:'已配置',on:{Alpha:true,Beta:false,Gamma:true}}
+]
+const memory=[
+  {d:'A',layer:'共享',name:'回复用中文',scope:'全部 Agent'},
+  {d:'A',layer:'Agent',name:'改完先跑测试',scope:'Alpha'},
+  {d:'A',layer:'项目',name:'首页主色用绿色',scope:'演示站'},
+  {d:'B',layer:'共享',name:'回复用中文',scope:'全部 Agent'},
+  {d:'B',layer:'角色',name:'校对时不改原意',scope:'文案校对'}
+]
+const recycle=[
+  {d:'A',id:'r1',name:'缩略图缓存',size:'320 MB',days:26,taken:false},
+  {d:'A',id:'r2',name:'周报草稿.md',size:'12 KB',days:9,taken:true},
+  {d:'B',id:'r3',name:'旧会话归档',size:'48 MB',days:17,taken:false}
+]
+
+let page='projects',device='',opened='',batch=[],pending=null,count=0
+const seen=x=>!device||x.d===device
+const find=(list,key)=>list.find(x=>x.d+'/'+x.id===key)
+const agent=(d,id)=>agents.find(a=>a.d===d&&a.id===id)
+const projectName=(d,id)=>projects.find(p=>p.d===d&&p.id===id)?.name||'未关联项目'
+const free=(d,id)=>{const a=id&&agent(d,id);return Boolean(a&&a.known&&!a.paused)}
+// 只有明确暂停才换备选。状态未知或没有备选就停止派发。
+const nextOwner=p=>free(p.d,p.primary)?p.primary:agent(p.d,p.primary)?.paused&&free(p.d,p.backup)?p.backup:null
+
+// 每个操作先算出影响，不改任何数据。返回 null 表示现在不能做。
+function plan(action,key){
+  const make=(title,button,rows,run,note='')=>({title,button,rows,run,note})
+  if(action==='job'){
+    const j=find(jobs,key)
+    if(!j||!j.project)return null
+    const to=!j.on
+    return make((to?'恢复「':'暂停「')+j.name+'」',to?'恢复':'暂停',
+      [['设备 '+j.d+' · '+projectName(j.d,j.project),(j.on?'已开启':'已暂停')+' → '+(to?'已开启':'已暂停')]],
+      ()=>{j.on=to;j.v++;return j.name+(to?'已恢复':'已暂停')},
+      !to&&j.running?'正在跑的这一次会跑完，只停下一次。':'')
   }
-  document.getElementById('log').textContent='设备 '+id+' · '+message
-  render()
+  if(action==='pauseAll'){
+    const rows=[],hit=[]
+    for(const j of jobs.filter(seen)){
+      const skip=!devices[j.d].online?'跳过 · 设备离线':!j.project?'跳过 · 归属不明':!j.on?'跳过 · 原本就暂停':j.running?'跳过 · 正在运行':''
+      if(!skip)hit.push(j)
+      rows.push(['设备 '+j.d+' · '+j.name,skip||'已开启 → 已暂停'])
+    }
+    if(!hit.length)return null
+    return make('批量暂停 '+hit.length+' 个任务','暂停',rows,()=>{
+      hit.forEach(j=>{j.on=false;j.v++;batch.push({j,v:j.v})})
+      return '已暂停 '+hit.length+' 个任务'
+    })
+  }
+  if(action==='resumeAll'){
+    const mine=batch.filter(b=>seen(b.j)),rows=[],hit=[]
+    for(const b of mine){
+      const skip=!devices[b.j.d].online?'跳过 · 设备离线':b.j.v!==b.v?'跳过 · 之后改过':''
+      if(!skip)hit.push(b)
+      rows.push(['设备 '+b.j.d+' · '+b.j.name,skip||'已暂停 → 已开启'])
+    }
+    if(!hit.length)return null
+    return make('恢复刚才暂停的 '+hit.length+' 个任务','恢复',rows,()=>{
+      hit.forEach(b=>{b.j.on=true;b.j.v++})
+      batch=batch.filter(b=>!hit.includes(b)&&b.j.v===b.v)
+      return '已恢复 '+hit.length+' 个任务'
+    })
+  }
+  if(action==='agent'){
+    const a=find(agents,key)
+    if(!a||!a.known)return null
+    const line=p=>'新任务 → '+(nextOwner(p)||'暂停派发')
+    const mine=projects.filter(p=>p.d===a.d&&(p.primary===a.id||p.backup===a.id))
+    const before=mine.map(line)
+    a.paused=!a.paused
+    const after=mine.map(line)
+    a.paused=!a.paused
+    const rows=mine.map((p,i)=>['设备 '+p.d+' · '+p.name,before[i]===after[i]?'不变':after[i]])
+    const held=tasks.filter(t=>t.d===a.d&&t.owner===a.id).length
+    return make((a.paused?'恢复 ':'暂停 ')+a.id,a.paused?'恢复':'暂停',rows,
+      ()=>{a.paused=!a.paused;return a.id+(a.paused?' 不再接新任务':' 恢复接新任务')},
+      held&&!a.paused?'手上的 '+held+' 件继续由 '+a.id+' 做完。':'')
+  }
+  if(action==='dispatch'){
+    const p=find(projects,key),to=p&&nextOwner(p)
+    if(!to)return null
+    return make('分派一件测试任务','分派',[['设备 '+p.d+' · '+p.name,'交给 '+to]],()=>{
+      const name='测试任务 '+(++count)
+      tasks.push({d:p.d,project:p.id,name,owner:to})
+      return name+' 已交给 '+to
+    })
+  }
+  if(action==='tool'){
+    const [d,id,who]=key.split('/'),t=find(tools,d+'/'+id)
+    if(!t||!Object.hasOwn(t.on,who))return null
+    const word=on=>on?'可以用':'不能用'
+    return make((t.on[who]?'关闭':'开启')+'「'+t.name+'」',t.on[who]?'关闭':'开启',
+      [['设备 '+d+' · '+who,word(t.on[who])+' → '+word(!t.on[who])],['其他 Agent','不变']],
+      ()=>{t.on[who]=!t.on[who];return who+' '+word(t.on[who])+t.name})
+  }
+  if(action==='restore'){
+    const r=find(recycle,key)
+    if(!r)return null
+    const name=r.taken?r.name.replace(/(\.\w+)?$/,'（恢复）$1'):r.name
+    return make('恢复「'+r.name+'」','恢复',[['设备 '+r.d,r.taken?'另存为 '+name:'放回原位置']],
+      ()=>{recycle.splice(recycle.indexOf(r),1);return name+' 已恢复'},
+      r.taken?'原位置已有同名文件，不会覆盖它。':'')
+  }
+  return null
 }
+const single={job:jobs,agent:agents,dispatch:projects,tool:tools,restore:recycle}
+const targets=(action,key)=>single[action]?[key.split('/')[0]]:Object.keys(devices).filter(d=>(!device||d===device)&&devices[d].online)
+const allowed=(action,key)=>targets(action,key).every(d=>devices[d]?.online)
+function request(action,key=''){
+  pending=null
+  const p=allowed(action,key)?plan(action,key):null
+  if(p)pending={...p,revs:targets(action,key).map(d=>[d,devices[d].rev])}
+  return pending
+}
+// 确认时重新核对。预览之后设备断线或状态变过，就作废，不补发。
+function confirmPending(){
+  const p=pending
+  pending=null
+  if(!p)return ''
+  if(p.revs.some(([d,rev])=>!devices[d].online||devices[d].rev!==rev))return '状态已变化，请重新预览'
+  p.revs.forEach(([d])=>devices[d].rev++)
+  return p.run()
+}
+function link(d){
+  devices[d].online=!devices[d].online
+  devices[d].rev++
+  return '设备 '+d+(devices[d].online?' 已重新连接，状态已核对':' 已离线，只显示上次状态')
+}
+
+const badge=(text,tone='')=>`<em class="${tone}">${text}</em>`
+const place=x=>badge('设备 '+x.d+(devices[x.d].online?'':' · 上次状态'),devices[x.d].online?'':'warn')
+const button=(action,key,text,cls='')=>`<button class="${cls}" data-do="${action}" data-key="${key}" ${allowed(action,key)&&plan(action,key)?'':'disabled'}>${text}</button>`
+const row=(left,right)=>`<div class="row"><div>${left}</div>${right}</div>`
+const list=rows=>rows.length?`<div class="list">${rows.join('')}</div>`:'<div class="card">没有内容</div>'
+const views={
+  projects:()=>`<div class="grid">${projects.filter(seen).map(p=>{
+    const key=p.d+'/'+p.id,open=opened===key
+    const doing=tasks.filter(t=>t.d===p.d&&t.project===p.id)
+    const talks=sessions.filter(s=>s.d===p.d&&s.project===p.id)
+    const plans=jobs.filter(j=>j.d===p.d&&j.project===p.id)
+    const part=(title,items)=>items.length?`<h3>${title}</h3>${items.map(x=>`<p>${x}</p>`).join('')}`:''
+    return `<article class="card ${open?'wide':''}"><div class="row"><h2>${p.name}</h2>${place(p)}</div>
+    <div class="facts"><span>在做</span><b>${[...new Set(doing.map(t=>t.owner))].join('、')||'没有'}</b><span>下一件</span><b>${nextOwner(p)||'暂停派发'}</b><span>文件</span><b>${p.git}</b><span>更新</span><b>${p.seen}</b></div>
+    ${open?part('任务',doing.map(t=>t.name+' · '+t.owner))+part('对话',talks.map(s=>s.name+' · '+s.agent+' · '+s.state))+part('后台',plans.map(j=>j.name+' · '+(j.on?j.next:'已暂停'))):''}
+    <div class="row"><button data-open="${key}" aria-expanded="${open}">${open?'收起':'详情'}</button>${button('dispatch',key,'分派测试任务')}</div></article>`
+  }).join('')}</div>`,
+  agents:()=>`<div class="grid">${agents.filter(seen).map(a=>{
+    const held=tasks.filter(t=>t.d===a.d&&t.owner===a.id)
+    const state=!a.known?badge('未知'):a.paused?badge('已暂停','warn'):held.length?badge('忙碌','good'):badge('空闲')
+    const covers=projects.filter(p=>p.d===a.d&&p.primary===a.id)
+    return `<article class="card"><div class="row"><h2>${a.id}</h2><div class="switches">${place(a)}${state}</div></div>
+    <div class="facts"><span>手上</span><b>${held.map(t=>t.name).join('、')||(a.known?'没有':'未知')}</b>${covers.map(p=>`<span>${p.name}</span><b>${nextOwner(p)?(nextOwner(p)===a.id?'自己接':nextOwner(p)+' 接班'):'暂停派发'}</b>`).join('')}</div>
+    ${button('agent',a.d+'/'+a.id,a.paused?'恢复':'暂停')}</article>`
+  }).join('')}</div>`,
+  jobs:()=>`<div class="row" style="margin-bottom:14px"><div></div><div class="switches">${button('resumeAll','','恢复刚才暂停的')}${button('pauseAll','','批量暂停','primary')}</div></div>`+list(jobs.filter(seen).map(j=>row(
+    `<b>${j.name}</b>　${place(j)}<br><small>${j.project?projectName(j.d,j.project):'归属不明，只能查看'}</small>`,
+    `<small>下次 ${j.on?j.next:'—'}</small>${badge('上次'+j.last,j.last==='成功'?'good':j.last==='失败'?'bad':'')}${j.running?badge('正在运行','good'):j.on?'':badge('已暂停','warn')}${button('job',j.d+'/'+j.id,j.on?'暂停':'恢复')}`))),
+  quota:()=>`<div class="grid">${quota.map(q=>`<article class="card"><div class="row"><h2>${q.agent}</h2><small>${q.window}</small></div>
+    ${q.left===null?'<h1 style="margin:14px 0">未知</h1>':`<h1 style="margin:14px 0 0">剩 ${q.left}%</h1><div class="meter"><i class="${q.left<25?'low':''}" style="width:${q.left}%"></i></div>`}
+    <div class="row"><small>${q.reset}</small><small>${q.source}</small></div></article>`).join('')}</div>`,
+  sessions:()=>list(sessions.filter(seen).map(s=>row(`<b>${s.name}</b>　${place(s)}<br><small>${projectName(s.d,s.project)} · ${s.agent}</small>`,
+    `<small>${s.seen}</small>${badge(s.state,s.state==='使用中'?'good':s.state==='目录缺失'?'warn':'')}`))),
+  tools:()=>list(tools.filter(seen).map(t=>row(`<b>${t.name}</b>　${place(t)}<br><small>${t.kind} · ${t.state}</small>`,
+    `<div class="switches">${Object.keys(t.on).map(who=>button('tool',[t.d,t.id,who].join('/'),(t.on[who]?'✓ ':'')+who).replace('<button',`<button aria-pressed="${t.on[who]}"`)).join('')}</div>`))),
+  memory:()=>list(memory.filter(seen).map(m=>row(`<b>${m.name}</b>　${place(m)}<br><small>对 ${m.scope} 生效</small>`,badge(m.layer)))),
+  recycle:()=>list(recycle.filter(seen).map(r=>row(`<b>${r.name}</b>　${place(r)}<br><small>${r.size} · 还保留 ${r.days} 天</small>`,button('restore',r.d+'/'+r.id,'恢复'))))
+}
+
+const $=id=>document.getElementById(id)
 function render(){
-  document.getElementById('filters').innerHTML=['全部设备','A','B'].map(id=>
-    `<button aria-pressed="${filter===id}" onclick="filter='${id}';render()">${id.length===1?'设备 '+id:id}</button>`).join('')
-  document.getElementById('grid').innerHTML=devices.filter(d=>filter==='全部设备'||filter===d.id).map(d=>{
-    const button=(a,t,cls='')=>`<button class="${cls}" onclick="act('${d.id}','${a}')" ${!d.online&&a!=='link'?'disabled':''}>${t}</button>`
-    return `<article><header><h2>设备 ${d.id}</h2><em class="${d.online?'':'off'}">${d.online?'● 在线':'离线 · 上次状态'}</em></header>
-    <section><div><small>演示站 / ${d.owner}</small><br><b>生成索引</b> · ${d.paused?'已暂停':'运行中'}</div>${button('pause',d.paused?'恢复任务':'暂停任务')}</section>
-    <section><div><small>下一项工作</small><br><b>${d.next}</b></div>${button('switch','切换 Agent')}</section>
-    <footer>${button('link',d.online?'模拟离线':'重新连接')}${button('new','分派测试任务','primary')}</footer></article>`
-  }).join('')
+  $('nav').innerHTML=Object.entries(pages).map(([id,name])=>`<button data-page="${id}" ${id===page?'aria-current="page"':''}>${name}</button>`).join('')
+  $('devices').innerHTML=`<div class="device"><button data-device="" aria-pressed="${!device}">全部设备</button></div>`+Object.entries(devices).map(([d,x])=>
+    `<div class="device"><button data-device="${d}" aria-pressed="${device===d}">设备 ${d} · ${x.online?'在线':'离线'}</button><button data-link="${d}">${x.online?'模拟断线':'重新连接'}</button></div>`).join('')
+  $('page').innerHTML=`<h1>${pages[page]}</h1>`+views[page]()
 }
+function ask(action,key){
+  const p=request(action,key)
+  if(!p)return
+  $('dialog').innerHTML=`<h2 id="ask">${p.title}</h2><table>${p.rows.map(([a,b])=>`<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join('')}</table>${p.note?`<p>${p.note}</p>`:''}<div class="bar"><button data-answer="no">取消</button><button class="primary" data-answer="yes">${p.button}</button></div>`
+  $('dialog').showModal()
+}
+function click(e){
+  const b=e.target.closest('button')
+  if(!b||b.disabled)return
+  const x=b.dataset
+  if(x.do)return ask(x.do,x.key)
+  if(x.answer){
+    $('log').textContent=x.answer==='yes'?confirmPending():(pending=null,'已取消，什么都没改')
+    $('dialog').close()
+  }
+  if(x.page){page=x.page;$('log').textContent=''}
+  if(x.device!==undefined)device=x.device
+  if(x.open)opened=opened===x.open?'':x.open
+  if(x.link)$('log').textContent=link(x.link)
+  render()
+  // 重画后把键盘焦点还给同一个按钮。
+  const same=['page','device','open','link'].find(k=>x[k]!==undefined)
+  if(same)document.querySelector(`[data-${same}="${x[same]}"]`)?.focus()
+}
+document.addEventListener('click',click)
 render()
 </script>
 </html>
